@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum de Fotos</title>
+    <style>
+        :root {
+            --gold-light: #FBF5B7;
+            --gold-mid: #D4AF37;
+            --gold-dark: #AA771C;
+            --album-cover: #1a1a1a;
+            --page-color: #f4ebd8;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e0e5ec;
+            font-family: 'Georgia', serif;
+        }
+
+        .controls {
+            margin-bottom: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-elegant {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid var(--gold-mid);
+            color: var(--gold-light);
+            padding: 12px 25px;
+            font-size: 14px;
+            font-family: 'Georgia', serif;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-elegant::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(251, 245, 183, 0.2), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+
+        .btn-elegant:hover::before { left: 150%; }
+        .btn-elegant:hover {
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+            color: #fff;
+            border-color: var(--gold-light);
+        }
+        .btn-elegant:active { transform: translateY(1px); }
+
+        .book-container {
+            width: 800px;
+            height: 500px;
+            perspective: 1500px;
+            position: relative;
+        }
+
+        .spine {
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(to right, #111, #333, #111);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .leaf {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            transform-origin: left center;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .leaf.flipped { transform: rotateY(-180deg); }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            box-sizing: border-box;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 10px 0 0 10px;
+            background-color: var(--page-color);
+            box-shadow: inset -20px 0 20px rgba(0,0,0,0.05);
+            border-right: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .front {
+            background-color: var(--page-color);
+            box-shadow: inset 20px 0 20px rgba(0,0,0,0.05);
+            border-left: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .leaf.cover .front-cover, .leaf.cover .back-cover-design {
+            background-color: var(--album-cover);
+            background-image: radial-gradient(circle, #2a2a2a, #111);
+            border: 2px solid #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .gold-border {
+            width: 100%;
+            height: 100%;
+            border: 4px double var(--gold-mid);
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .front-cover h1 {
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(to bottom, var(--gold-light), var(--gold-mid), var(--gold-dark));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+
+        .front-cover p {
+            color: var(--gold-mid);
+            font-size: 14px;
+            font-style: italic;
+            animation: pulse 2s infinite;
+        }
+
+        .back-cover-text {
+            color: var(--gold-light);
+            font-size: 22px;
+            font-family: 'Georgia', serif;
+            line-height: 1.5;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .back-cover-text span.cursi {
+            display: block;
+            margin-top: 20px;
+            font-size: 16px;
+            color: var(--gold-mid);
+            font-style: italic;
+            font-family: 'Arial', sans-serif;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .page-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .photo-frame {
+            width: 240px;
+            height: 240px;
+            background-color: #fff;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.15);
+            padding: 10px 10px 30px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ccc;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .photo-frame img, .photo-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-frame.has-image img { display: block; }
+        .photo-frame.has-video video { display: block; }
+        .photo-frame.has-image .photo-placeholder, .photo-frame.has-video .photo-placeholder { display: none; }
+
+        .photo-placeholder {
+            color: #aaa;
+            font-size: 14px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .text-section {
+            width: 90%;
+            text-align: center;
+        }
+
+        .editable-text, .editable-date {
+            border: none;
+            background: transparent;
+            outline: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .editable-text {
+            font-family: 'Brush Script MT', 'cursive', 'Georgia';
+            font-size: 22px;
+            color: #333;
+            border-bottom: 1px dashed rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+
+        .editable-date {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .editable-date::-webkit-calendar-picker-indicator {
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            position: absolute;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: 10px;
+            font-size: 11px;
+            color: #999;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls" id="menu-controles">
+        <button class="btn-elegant" onclick="addNewPage()">+ Agregar Nueva Página</button>
+        <button class="btn-elegant" onclick="saveAlbum()">💾 Guardar Álbum</button>
+    </div>
+
+    <div class="book-container">
+        <div class="spine"></div>
+        <div id="book" style="width: 100%; height: 100%; position: relative;">
+            
+            <div class="leaf cover" onclick="flipLeaf(this)">
+                <div class="front front-cover">
+                    <div class="gold-border">
+                        <h1>Fotos de mi fisio favorita<br>y la niña que amo</h1>
+                        <p>Haz clic para abrir</p>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-0').click()">
+                            <span class="photo-placeholder">+ Agregar recuerdo</span>
+                            <img id="img-0" src="">
+                            <video id="vid-0" src="" autoplay loop muted></video>
+                            <input type="file" id="file-0" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, '0')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Nuestro primer recuerdo...</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="left: 10px;">Clic en la orilla para regresar</span>
+                </div>
+            </div>
+
+            <div class="leaf" onclick="flipLeaf(this)">
+                <div class="front">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-1a').click()">
+                            <span class="photo-placeholder">+ Agregar recuerdo</span>
+                            <img id="img-1a" src="">
+                            <video id="vid-1a" src="" autoplay loop muted></video>
+                            <input type="file" id="file-1a" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, '1a')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Escribe algo lindo aquí...</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="right: 10px;">Clic en la orilla para pasar página</span>
+                </div>
+                <div class="back">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-1b').click()">
+                            <span class="photo-placeholder">+ Agregar recuerdo</span>
+                            <img id="img-1b" src="">
+                            <video id="vid-1b" src="" autoplay loop muted></video>
+                            <input type="file" id="file-1b" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, '1b')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Escribe algo lindo aquí...</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="left: 10px;">Clic en la orilla para regresar</span>
+                </div>
+            </div>
+
+            <div class="leaf cover" id="leaf-back" onclick="flipLeaf(this)">
+                <div class="front">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-last').click()">
+                            <span class="photo-placeholder">+ Último recuerdo</span>
+                            <img id="img-last" src="">
+                            <video id="vid-last" src="" autoplay loop muted></video>
+                            <input type="file" id="file-last" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, 'last')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Fin... por ahora.</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="right: 10px;">Clic para cerrar álbum</span>
+                </div>
+                <div class="back back-cover-design">
+                    <div class="gold-border">
+                        <div class="back-cover-text">
+                            "Este álbum es la prueba de que nunca me cansaré de guardar fotos tuyas..."
+                            <span class="cursi">Porque ni en mil vidas me cansaría de admirar tu sonrisa, y cada instante a tu lado es una obra de arte que necesito recordar para siempre.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function updateZIndexes() {
+            const leaves = document.querySelectorAll('.leaf');
+            leaves.forEach((leaf, index) => {
+                if (!leaf.classList.contains('flipped')) {
+                    leaf.style.zIndex = leaves.length - index;
+                }
+            });
+        }
+        updateZIndexes();
+
+        function flipLeaf(leafElement) {
+            const leaves = Array.from(document.querySelectorAll('.leaf'));
+            const index = leaves.indexOf(leafElement);
+
+            if (!leafElement.classList.contains('flipped')) {
+                leafElement.style.zIndex = 1000 + index; 
+                leafElement.classList.add('flipped');
+            } else {
+                leafElement.style.zIndex = 1000 - index;
+                leafElement.classList.remove('flipped');
+            }
+
+            setTimeout(() => {
+                if (leafElement.classList.contains('flipped')) {
+                    leafElement.style.zIndex = index + 1;
+                } else {
+                    leafElement.style.zIndex = leaves.length - index;
+                }
+            }, 1000);
+        }
+
+        function loadFile(event, id) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('img-' + id);
+                    const vid = document.getElementById('vid-' + id);
+                    const frame = img.parentElement;
+
+                    if (file.type.startsWith('video/')) {
+                        vid.src = e.target.result;
+                        frame.classList.add('has-video');
+                        frame.classList.remove('has-image');
+                    } else {
+                        img.src = e.target.result;
+                        frame.classList.add('has-image');
+                        frame.classList.remove('has-video');
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addNewPage() {
+            const book = document.getElementById('book');
+            const backCover = document.getElementById('leaf-back');
+            const timestamp = Date.now();
+            const idA = 'dyn-' + timestamp + '-a';
+            const idB = 'dyn-' + timestamp + '-b';
+
+            const leaf = document.createElement('div');
+            leaf.className = 'leaf';
+            leaf.onclick = function() { flipLeaf(this); };
+
+            leaf.innerHTML = `
+                <div class="front">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-${idA}').click()">
+                            <span class="photo-placeholder">+ Agregar recuerdo</span>
+                            <img id="img-${idA}" src="">
+                            <video id="vid-${idA}" src="" autoplay loop muted></video>
+                            <input type="file" id="file-${idA}" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, '${idA}')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Nuevo recuerdo...</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="right: 10px;">Clic en la orilla para pasar</span>
+                </div>
+                <div class="back">
+                    <div class="page-content" onclick="event.stopPropagation()">
+                        <div class="photo-frame" onclick="document.getElementById('file-${idB}').click()">
+                            <span class="photo-placeholder">+ Agregar recuerdo</span>
+                            <img id="img-${idB}" src="">
+                            <video id="vid-${idB}" src="" autoplay loop muted></video>
+                            <input type="file" id="file-${idB}" accept="image/*,video/*" style="display: none;" onchange="loadFile(event, '${idB}')">
+                        </div>
+                        <div class="text-section">
+                            <div class="editable-text" contenteditable="true">Nuevo recuerdo...</div>
+                            <div style="position: relative;">
+                                <input type="date" class="editable-date">
+                            </div>
+                        </div>
+                    </div>
+                    <span class="click-hint" style="left: 10px;">Clic en la orilla para regresar</span>
+                </div>
+            `;
+
+            book.insertBefore(leaf, backCover);
+            updateZIndexes();
+        }
+
+        function saveAlbum() {
+            const dateInputs = document.querySelectorAll('.editable-date');
+            dateInputs.forEach(input => {
+                input.setAttribute('value', input.value);
+            });
+
+            const clone = document.documentElement.cloneNode(true);
+            
+            const clonedLeaves = clone.querySelectorAll('.leaf');
+            clonedLeaves.forEach((leaf, index) => {
+                leaf.classList.remove('flipped');
+                leaf.style.zIndex = clonedLeaves.length - index;
+            });
+
+            const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+            const blob = new Blob([htmlContent], {type: 'text/html;charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            a.href = url;
+            a.download = 'Album_Terminado.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert("¡Listo! Tu álbum se ha guardado correctamente.");
+        }
+    </script>
+</body>
+</html>
